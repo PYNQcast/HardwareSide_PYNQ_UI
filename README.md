@@ -2,6 +2,9 @@
 
 Hardware UI overlay for the PYNQ-Z1, part of the **PYNQcast** game engine platform. Provides two compositing IPs chained inline on the AXI-Stream pixel pipeline: a textbox IP, a text overlay with glyph BRAM, and fill bars. All elements are configured entirely through AXI-Lite register writes from the PS — no bitstream changes required between applications.
 
+![Vivado 2020.2](https://img.shields.io/badge/Vivado-2020.2-blue)
+![Board](https://img.shields.io/badge/Board-PYNQ--Z1-green)
+![FPGA](https://img.shields.io/badge/FPGA-XC7Z020-orange)
 ---
 
 ## Repository structure
