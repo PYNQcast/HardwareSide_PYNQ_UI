@@ -1,0 +1,42 @@
+# Vivado project files
+*.xpr
+*.jou
+*.log
+*.str
+*.debug
+
+# Vivado generated output
+*/vivado/*.runs/
+*/vivado/*.cache/
+*/vivado/*.hw/
+*/vivado/*.ip_user_files/
+*/vivado/*.sim/
+*/vivado/*.gen/
+*/vivado/*.srcs/
+*.xsa
+
+# Temporary IP edit projects
+tmp_edit_project*
+
+# Vivado backup files
+*.bak
+*.backup.jou
+*.backup.log
+
+# Synthesis / implementation reports
+*.rpt
+*.pb
+
+# HLS
+solution*/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
