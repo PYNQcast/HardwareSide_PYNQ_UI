@@ -1,6 +1,6 @@
 # HardwareSide\_PYNQ\_UI Extension
 
-Hardware UI overlay for the PYNQ-Z1, part of the **PYNQcast** game engine platform. Provides 2 compositing IPs chained inline on the AXI-Stream pixel pipeline: a textbox IP, a text overlay with glyph BRAM, and fill bars. All elements are configured entirely through AXI-Lite register writes from the PS - no bitstream changes required between applications.
+Hardware UI overlay for the PYNQ-Z1, part of the **PYNQcast** game engine platform. Provides two compositing IPs chained inline on the AXI-Stream pixel pipeline: a textbox IP, a text overlay with glyph BRAM, and fill bars. All elements are configured entirely through AXI-Lite register writes from the PS — no bitstream changes required between applications.
 
 ---
 
@@ -24,15 +24,16 @@ HardwareSide_PYNQ_UI/
 ├── src/
 │   └── constraints/
 │       └── constraints_v1.xdc    # pin constraints for PYNQ-Z1
+├── vivado-library/               # Digilent IP library (git submodule)
 └── vivado/
     └── Overlay.tcl               # Vivado project rebuild script
 ```
 
 ---
 
-## Option A - Use the prebuilt bitstream
+## Option A — Use the prebuilt bitstream
 
-If you just want to run the overlay without rebuilding in Vivado, skip straight to step 3.
+If you just want to run the overlay without rebuilding in Vivado, skip straight to step 2.
 
 ### 1. Copy files to the PYNQ board
 
@@ -58,7 +59,7 @@ from pynq import Overlay
 ol = Overlay("sprite_bd_wrapper.bit")
 ```
 
-The font binary is written into the text overlay BRAM by the driver at startup - make sure `font_8x16.bin` is in the same directory.
+The font binary is written into the text overlay BRAM by the driver at startup — make sure `font_8x16.bin` is in the same directory.
 
 ### 3. Using the drivers
 
@@ -87,21 +88,46 @@ tb.set_fill_bar(slot=1, x=10, y=60, w=200, h=20,
 
 ---
 
-## Option B - Rebuild from source in Vivado
+## Option B — Rebuild from source in Vivado
 
 ### Requirements
 
 - Vivado 2020.1 or later (tested on 2020.1)
 - PYNQ-Z1 board files installed ([download here](https://www.xilinx.com/support/documentation/boards_and_kits/install.htm))
 
-### 1. Clone the repository
+### 1. Clone the repository with submodules
+
+The project depends on the [Digilent vivado-library](https://github.com/Digilent/vivado-library) for the `rgb2dvi` and related IPs. Clone with `--recurse-submodules` to pull it in automatically:
 
 ```bash
-git clone https://github.com/PYNQcast/HardwareSide_PYNQ_UI.git
+git clone --recurse-submodules https://github.com/PYNQcast/HardwareSide_PYNQ_UI.git
 cd HardwareSide_PYNQ_UI
 ```
 
-### 2. Rebuild the Vivado project
+If you already cloned without the flag, run:
+
+```bash
+git submodule update --init --recursive
+```
+
+### 2. Add IP repository paths in Vivado
+
+Before opening or sourcing the project, Vivado needs to know where to find the custom IPs. Add both paths under:
+
+```
+Tools → Settings → IP → Repository
+```
+
+Add the following two directories:
+
+| Path | Contents |
+|------|----------|
+| `HardwareSide_PYNQ_UI/ip_repo` | Custom overlay IPs (textbox, text overlay, sprite, HDMI) |
+| `HardwareSide_PYNQ_UI/vivado-library` | Digilent IPs (rgb2dvi, etc.) |
+
+Click **Add**, select each folder, then click **OK**. Vivado will scan and register all IPs found in both locations.
+
+### 3. Rebuild the Vivado project
 
 Open Vivado, then in the Tcl console run:
 
@@ -110,13 +136,13 @@ cd {C:/path/to/HardwareSide_PYNQ_UI/vivado}
 source Overlay.tcl
 ```
 
-This reconstructs the block design and adds the custom IP repositories from `ip_repo/` automatically. Once the project opens, run implementation:
+Once the project opens, generate the bitstream:
 
 ```
 Flow Navigator → Generate Bitstream
 ```
 
-### 3. Export the hardware handoff
+### 4. Export the hardware handoff
 
 After bitstream generation completes:
 
@@ -124,14 +150,14 @@ After bitstream generation completes:
 File → Export → Export Hardware → Include bitstream → OK
 ```
 
-This produces a new `.hwh` file. Rename the outputs to match the existing names if needed:
+Rename the outputs to match the existing names if needed:
 
 ```
 sprite_bd_wrapper.bit
 sprite_bd_wrapper.hwh
 ```
 
-### 4. Deploy to the board
+### 5. Deploy to the board
 
 Follow Option A from step 1 onwards, substituting your newly generated bitstream and handoff files.
 
@@ -139,5 +165,6 @@ Follow Option A from step 1 onwards, substituting your newly generated bitstream
 
 ## Notes
 
-- The `axis_checkerboard_1.0` IP generates a test pattern and is used as the background pixel source in standalone testing. In the full PYNQcast pipeline it is replaced by the raycaster AXI-Stream output.
+- The `axis_checkerboard_1.0` IP generates a test pattern used as the background pixel source during standalone testing. In the full PYNQcast pipeline it is replaced by the raycaster AXI-Stream output.
 - The text overlay and sprite IP share the same glyph BRAM. Custom sprites are uploaded by writing bitmap data directly into the BRAM via MMIO from the PS — see `text_overlay_driver.py` for the upload function.
+- The `vivado-library` submodule is pinned to commit `f4613ff`. Do not update it without verifying compatibility with the block design.
