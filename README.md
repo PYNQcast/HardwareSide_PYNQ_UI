@@ -1,6 +1,6 @@
 # HardwareSide\_PYNQ\_UI Extension
 
-Hardware UI overlay for the PYNQ-Z1, part of the **PYNQcast** game engine platform. Provides three compositing IPs chained inline on the AXI-Stream pixel pipeline: a textbox IP, a text overlay with glyph BRAM, and fill bars. All elements are configured entirely through AXI-Lite register writes from the PS - no bitstream changes required between applications.
+Hardware UI overlay for the PYNQ-Z1, part of the **PYNQcast** game engine platform. Provides 2 compositing IPs chained inline on the AXI-Stream pixel pipeline: a textbox IP, a text overlay with glyph BRAM, and fill bars. All elements are configured entirely through AXI-Lite register writes from the PS - no bitstream changes required between applications.
 
 ---
 
@@ -140,5 +140,4 @@ Follow Option A from step 1 onwards, substituting your newly generated bitstream
 ## Notes
 
 - The `axis_checkerboard_1.0` IP generates a test pattern and is used as the background pixel source in standalone testing. In the full PYNQcast pipeline it is replaced by the raycaster AXI-Stream output.
-- The `tmp_edit_project.*` files inside `sprite_overlay_v1/` are Vivado temporary files and can be ignored.
 - The text overlay and sprite IP share the same glyph BRAM. Custom sprites are uploaded by writing bitmap data directly into the BRAM via MMIO from the PS — see `text_overlay_driver.py` for the upload function.
